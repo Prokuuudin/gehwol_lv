@@ -258,7 +258,7 @@ final class RenderTest extends TestCase
             $this->assertStringContainsString('href="https://www.benu.lv/zimoli/gehwol"', $html, $path);
             $this->assertStringContainsString('src="./img/partners/hairshop.jpeg"', $html, $path);
             $this->assertStringContainsString('href="' . e(HEALTHSTORE_PRODUCTS_URL) . '"', $html, $path);
-            $this->assertStringContainsString('src="./img/partners/Healthstore1.png"', $html, $path);
+            $this->assertStringContainsString('src="./' . HEALTHSTORE_LOGO_PATH . '"', $html, $path);
             $this->assertStringContainsString('<small>GEHWOL ražotājs</small>', $html, $path);
             $this->assertStringContainsString('class="partners__card partners__card--manufacturer"', $html, $path);
             $this->assertStringContainsString('<use href="./img/svgsprite/sprite.symbol.svg#logo"></use>', $html, $path);
@@ -304,6 +304,17 @@ final class RenderTest extends TestCase
         $this->assertSame(['src' => 'img/partners/hairshop.jpeg', 'alt' => 'Hairshop'], $logo);
     }
 
+    public function test_old_healthstore_asset_path_is_replaced_with_the_cache_busted_path(): void
+    {
+        $logo = partner_logo([
+            'name' => 'Healthstore.lv',
+            'url' => 'https://healthstore.lv/',
+            'logo' => 'img/partners/Healthstore1.png',
+        ]);
+
+        $this->assertSame(['src' => HEALTHSTORE_LOGO_PATH, 'alt' => 'Healthstore.lv'], $logo);
+    }
+
     public function test_legacy_saved_partner_list_gets_new_healthstore_card_only_until_next_save(): void
     {
         $legacy = [
@@ -312,7 +323,7 @@ final class RenderTest extends TestCase
         save_collection('partners', $legacy);
         [, , $html] = site_response('/');
         $this->assertStringContainsString('href="' . e(HEALTHSTORE_PRODUCTS_URL) . '"', $html);
-        $this->assertStringContainsString('src="./img/partners/Healthstore1.png"', $html);
+        $this->assertStringContainsString('src="./' . HEALTHSTORE_LOGO_PATH . '"', $html);
 
         save_collection('partners', [
             ['group' => 'retailer', 'name' => 'Healthstore.lv', 'subtitle' => '', 'url' => 'https://healthstore.lv/'],

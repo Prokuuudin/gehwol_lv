@@ -8,6 +8,7 @@ require_once __DIR__ . '/storage.php';
 
 const PARTNER_GROUPS = ['manufacturer' => 'Ražotājs', 'retailer' => 'Tirgotājs'];
 const HEALTHSTORE_PRODUCTS_URL = 'https://healthstore.lv/catalog/ortopedija/pedu_veseliba/?set_filter=y&MAX_SMART_FILTER_5568_1456054559=Y&MAX_SMART_FILTER_5568_4211120232=Y';
+const HEALTHSTORE_LOGO_PATH = 'img/partners/healthstore-logo.png';
 
 function default_partners(): array
 {
@@ -19,7 +20,7 @@ function default_partners(): array
         $row('retailer', 'Apotheka', 'https://www.apotheka.lv/'),
         $row('retailer', 'Euroaptieka', 'https://www.euroaptieka.lv/l/gehwol'),
         $row('retailer', 'Hairshop', 'https://www.hairshop.lv/lv/gehwol', '', 'img/partners/hairshop.jpeg'),
-        $row('retailer', 'Healthstore.lv', HEALTHSTORE_PRODUCTS_URL, '', 'img/partners/Healthstore1.png'),
+        $row('retailer', 'Healthstore.lv', HEALTHSTORE_PRODUCTS_URL, '', HEALTHSTORE_LOGO_PATH),
     ];
 }
 
@@ -36,11 +37,14 @@ function is_partner_logo_path(string $path): bool
 function partner_logo(array $partner): ?array
 {
     $src = trim((string)($partner['logo'] ?? ''));
+    if (strcasecmp($src, 'img/partners/Healthstore1.png') === 0) {
+        $src = HEALTHSTORE_LOGO_PATH;
+    }
     if (!array_key_exists('logo', $partner)) {
         $host = strtolower((string)parse_url((string)($partner['url'] ?? ''), PHP_URL_HOST));
         $src = match (true) {
             in_array($host, ['hairshop.lv', 'www.hairshop.lv'], true) => 'img/partners/hairshop.jpeg',
-            in_array($host, ['healthstore.lv', 'www.healthstore.lv'], true) => 'img/partners/Healthstore1.png',
+            in_array($host, ['healthstore.lv', 'www.healthstore.lv'], true) => HEALTHSTORE_LOGO_PATH,
             default => '',
         };
     }
