@@ -256,6 +256,7 @@ final class RenderTest extends TestCase
         foreach (['/', '/produkts-1.html', '/gehwol-classic.html', '/rekviziti.html', '/nav-tadas.html'] as $path) {
             [, , $html] = site_response($path);
             $this->assertStringContainsString('href="https://www.benu.lv/zimoli/gehwol"', $html, $path);
+            $this->assertStringContainsString('src="./img/partners/hairshop.jpeg"', $html, $path);
             $this->assertStringContainsString('href="' . e(HEALTHSTORE_PRODUCTS_URL) . '"', $html, $path);
             $this->assertStringContainsString('src="./img/partners/Healthstore1.png"', $html, $path);
             $this->assertStringContainsString('<small>GEHWOL ražotājs</small>', $html, $path);
@@ -291,6 +292,16 @@ final class RenderTest extends TestCase
         save_collection('partners', []);
         [, , $html] = site_response('/');
         $this->assertStringNotContainsString('class="partners"', $html);
+    }
+
+    public function test_older_hairshop_row_gets_the_built_in_logo(): void
+    {
+        $logo = partner_logo([
+            'name' => 'Hairshop',
+            'url' => 'https://www.hairshop.lv/lv/gehwol',
+        ]);
+
+        $this->assertSame(['src' => 'img/partners/hairshop.jpeg', 'alt' => 'Hairshop'], $logo);
     }
 
     public function test_legacy_saved_partner_list_gets_new_healthstore_card_only_until_next_save(): void

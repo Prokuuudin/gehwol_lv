@@ -18,7 +18,7 @@ function default_partners(): array
         $row('retailer', 'BENU Aptieka', 'https://www.benu.lv/zimoli/gehwol'),
         $row('retailer', 'Apotheka', 'https://www.apotheka.lv/'),
         $row('retailer', 'Euroaptieka', 'https://www.euroaptieka.lv/l/gehwol'),
-        $row('retailer', 'Hairshop', 'https://www.hairshop.lv/lv/gehwol'),
+        $row('retailer', 'Hairshop', 'https://www.hairshop.lv/lv/gehwol', '', 'img/partners/hairshop.jpeg'),
         $row('retailer', 'Healthstore.lv', HEALTHSTORE_PRODUCTS_URL, '', 'img/partners/Healthstore1.png'),
     ];
 }
@@ -32,13 +32,17 @@ function is_partner_logo_path(string $path): bool
     );
 }
 
-/** A branded image for partners that have supplied one. Old Healthstore rows get the built-in logo. */
+/** A branded image for partners that have supplied one. Older built-in rows get their added logos. */
 function partner_logo(array $partner): ?array
 {
     $src = trim((string)($partner['logo'] ?? ''));
     if (!array_key_exists('logo', $partner)) {
         $host = strtolower((string)parse_url((string)($partner['url'] ?? ''), PHP_URL_HOST));
-        $src = in_array($host, ['healthstore.lv', 'www.healthstore.lv'], true) ? 'img/partners/Healthstore1.png' : '';
+        $src = match (true) {
+            in_array($host, ['hairshop.lv', 'www.hairshop.lv'], true) => 'img/partners/hairshop.jpeg',
+            in_array($host, ['healthstore.lv', 'www.healthstore.lv'], true) => 'img/partners/Healthstore1.png',
+            default => '',
+        };
     }
     if (!is_partner_logo_path($src)) {
         return null;
