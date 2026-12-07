@@ -445,8 +445,8 @@ function news_slide_html(string $href, array $item): string
     $image = !empty($item['image'])
         ?'<div class="news__image">' . picture_html($item['image'], $item['title'], 'lazy') . '</div>'
         : '<div class="news__image" aria-hidden="true"></div>';
-    return '<div class="news__slide swiper-slide"><a href="' . e($href) . '" class="news__slide-link">' . $image
-        . '<h3 class="news__slide-title">' . e($item['title']) . '</h3></a></div>';
+    return '<div class="news__slide swiper-slide"><a href="' . e($href) . '" class="news__slide-link">'
+        . '<h3 class="news__slide-title">' . e($item['title']) . '</h3>' . $image . '</a></div>';
 }
 
 function video_card_html(array $video): string

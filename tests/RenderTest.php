@@ -110,6 +110,12 @@ final class RenderTest extends TestCase
         $this->assertStringNotContainsString('Melnraksta jaunums', $html);
         $this->assertStringContainsString('href="raksts-1.html"', $html);
         $this->assertStringNotContainsString('Raksta melnraksts', $html);
+        $cardStart = strpos($html, 'href="jaunums-2.html"');
+        $titlePosition = strpos($html, 'class="news__slide-title"', $cardStart);
+        $imagePosition = strpos($html, 'class="news__image"', $cardStart);
+        $this->assertNotFalse($titlePosition);
+        $this->assertNotFalse($imagePosition);
+        $this->assertTrue($titlePosition < $imagePosition, 'news title must appear before its image');
     }
 
     public function test_index_html_permanently_redirects_to_canonical_homepage(): void
