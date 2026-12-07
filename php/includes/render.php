@@ -228,11 +228,21 @@ function head_html(array $page): string
     $lines[] = '<meta property="og:title" content="' . e($page['title']) . '">';
     $lines[] = '<meta property="og:description" content="' . e($page['description']) . '">';
     $lines[] = '<meta property="og:url" content="' . e($url) . '">';
+    if (!empty($page['article'])) {
+        $lines[] = '<meta property="article:published_time" content="' . e($page['article']['published']) . '">';
+        $lines[] = '<meta property="article:modified_time" content="' . e(max($page['article']['modified'], $page['article']['published'])) . '">';
+    }
     if (!empty($page['image'])) {
         $lines[] = '<meta property="og:image" content="' . e($base . '/' . ltrim(preg_replace('~^\./~', '', $page['image']), '/')) . '">';
         $lines[] = '<meta property="og:image:alt" content="' . e($page['heading']) . '">';
     }
     $lines[] = '<meta name="twitter:card" content="summary">';
+    $lines[] = '<meta name="twitter:title" content="' . e($page['title']) . '">';
+    $lines[] = '<meta name="twitter:description" content="' . e($page['description']) . '">';
+    if (!empty($page['image'])) {
+        $lines[] = '<meta name="twitter:image" content="' . e($base . '/' . ltrim(preg_replace('~^\./~', '', $page['image']), '/')) . '">';
+        $lines[] = '<meta name="twitter:image:alt" content="' . e($page['heading']) . '">';
+    }
     $lines[] = '<script type="application/ld+json">' . $jsonLd . '</script>';
     return implode("\n", $lines);
 }
@@ -240,6 +250,31 @@ function head_html(array $page): string
 function page_title(string $name): string
 {
     return $name . "\u{00A0}— Gehwol";
+}
+
+/** Plain, single-line text suitable for search and social descriptions. */
+function description_text(string $value): string
+{
+    $value = preg_replace('~<[^>]+>~u', ' ', $value);
+    $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return trim((string)preg_replace('/[\s\x{00A0}]+/u', ' ', $value));
+}
+
+/** Prefer the editor's SEO text, with a useful content-derived fallback and a 160 character ceiling. */
+function seo_description(string $preferred, string $fallback, int $limit = 160): string
+{
+    $preferred = description_text($preferred);
+    $description = $preferred !== '' ? $preferred : description_text($fallback);
+    if (mb_strlen($description) <= $limit) {
+        return $description;
+    }
+
+    $cut = rtrim(mb_substr($description, 0, $limit - 1));
+    $wordBoundary = preg_replace('/\s+\S*$/u', '', $cut);
+    if (is_string($wordBoundary) && $wordBoundary !== '') {
+        $cut = $wordBoundary;
+    }
+    return rtrim($cut, " \t\n\r\0\x0B,;:—-") . '…';
 }
 
 function shell_page(array $page, string $main): string
@@ -280,7 +315,10 @@ function product_media_html(array $product): string
 
 function product_description_default(array $product): string
 {
-    return mb_substr($product['name'] . ' — ' . ($product['subtitle'] !== '' ? $product['subtitle'] . '.' : ''), 0, 160);
+    $details = trim((string)($product['subtitle'] ?? ''));
+    $body = description_text((string)($product['description'] ?? ''));
+    return $product['name'] . ($details !== '' ? ' — ' . rtrim($details, '.') . '.' : '')
+        . ($body !== '' ? ' ' . $body : '');
 }
 
 function render_product(int $id, bool $drafts = false): ?string
@@ -314,7 +352,7 @@ function render_product(int $id, bool $drafts = false): ?string
         'path' => "produkts-{$id}.html",
         'title' => page_title($product['name']),
         'heading' => $product['name'],
-        'description' => ($product['seo_description'] ?? '') ?: product_description_default($product),
+        'description' => seo_description((string)($product['seo_description'] ?? ''), product_description_default($product)),
         'crumbs' => $crumbs,
         'og_type' => 'website',
         'image' => $product['images'][0] ?? null,
@@ -344,7 +382,10 @@ function render_text_page(string $collection, int $id, bool $drafts = false): ?s
         'path' => ($isNews ? 'jaunums-' : 'raksts-') . $id . '.html',
         'title' => page_title($item['title']),
         'heading' => $item['title'],
-        'description' => ($item['seo_description'] ?? '') ?: mb_substr($item['title'] . ' — Gehwol ' . ($isNews ? 'jaunumi.' : 'raksti.'), 0, 160),
+        'description' => seo_description(
+            (string)($item['seo_description'] ?? ''),
+            $item['title'] . ' — ' . (description_text((string)($item['text'] ?? '')) ?: 'Gehwol ' . ($isNews ? 'jaunumi.' : 'raksti.'))
+        ),
         'crumbs' => [],
         'og_type' => 'article',
         'image' => $item['image'] ?: (preg_match('~<img\b[^>]*\bsrc="([^"]+)"~', $item['text'], $m) ? html_entity_decode($m[1]) : null),
@@ -388,10 +429,12 @@ function render_category(array $category): string
     // the built template had no product images, so gulp/seo.js could not add og:image
     $image = $products[0]['images'][0] ?? null;
     if ($image !== null && !str_contains($html, 'property="og:image"') && preg_match('~<h1\b[^>]*>(.*?)</h1>~s', $html, $h1)) {
-        $meta = '<meta property="og:image" content="' . e(SITE_URL . '/' . $image) . '">' . "
-"
-            . '<meta property="og:image:alt" content="' . e(html_entity_decode(strip_tags($h1[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) . '">' . "
-";
+        $imageUrl = e(SITE_URL . '/' . $image);
+        $imageAlt = e(html_entity_decode(strip_tags($h1[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $meta = '<meta property="og:image" content="' . $imageUrl . '">' . "\n"
+            . '<meta property="og:image:alt" content="' . $imageAlt . '">' . "\n"
+            . '<meta name="twitter:image" content="' . $imageUrl . '">' . "\n"
+            . '<meta name="twitter:image:alt" content="' . $imageAlt . '">' . "\n";
         $html = str_replace('<meta name="twitter:card"', $meta . '<meta name="twitter:card"', $html);
     }
     return $html;

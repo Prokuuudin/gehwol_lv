@@ -22,18 +22,39 @@ for (const file of files) {
   assert(title && !titles.has(title), `${file}: missing or duplicate title`);
   if (file === 'index.html') assert(title.startsWith(config.siteName), `${file}: title must start with the site name`);
   titles.add(title);
-  assert(/<meta[^>]*name="description"[^>]*content="[^"]+"/.test(html), `${file}: description`);
+  const description = html.match(/<meta[^>]*name="description"[^>]*content="([^"]+)"/)?.[1];
+  assert(description, `${file}: description`);
   const canonical = [...html.matchAll(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/g)];
   const url = `${base}/${file === 'index.html' ? '' : file}`;
   assert.equal(canonical.length, 1, `${file}: canonical count`);
   assert.equal(canonical[0][1], url, `${file}: canonical URL`);
+  const ogTitle = html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]+)"/)?.[1];
+  const ogDescription = html.match(/<meta[^>]*property="og:description"[^>]*content="([^"]+)"/)?.[1];
+  assert(ogTitle, `${file}: Open Graph title`);
+  assert(ogDescription, `${file}: Open Graph description`);
   assert(html.includes(`property="og:url" content="${url}"`), `${file}: Open Graph URL`);
+  assert(html.includes('property="og:locale" content="lv_LV"'), `${file}: Open Graph locale`);
+  assert(html.includes(`property="og:site_name" content="${config.siteName}"`), `${file}: Open Graph site name`);
+  assert(html.includes('name="twitter:card" content="summary"'), `${file}: Twitter card`);
+  assert(html.includes(`name="twitter:title" content="${ogTitle}"`), `${file}: Twitter title`);
+  assert(html.includes(`name="twitter:description" content="${ogDescription}"`), `${file}: Twitter description`);
+  const ogImage = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/)?.[1];
+  if (ogImage) assert(html.includes(`name="twitter:image" content="${ogImage}"`), `${file}: Twitter image`);
   const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, `${file}: JSON-LD count`);
   const graph = JSON.parse(scripts[0][1])['@graph'];
   const website = graph.find(g => g['@type'] === 'WebSite');
   assert.equal(website?.name, config.siteName, `${file}: WebSite name`);
   assert(website?.alternateName?.includes('Gehwol.lv'), `${file}: WebSite alternate name`);
+  const webPage = graph.find(g => ['WebPage', 'CollectionPage'].includes(g['@type']));
+  assert(webPage?.description, `${file}: WebPage description`);
+  assert([...webPage.description].length <= 160, `${file}: description exceeds 160 characters`);
+  if (/^(?:raksts|jaunums)-/.test(file)) {
+    const article = graph.find(g => g['@type'] === 'Article');
+    assert(article?.description && article?.datePublished && article?.dateModified, `${file}: Article structured data`);
+    assert(html.includes(`property="article:published_time" content="${article.datePublished}"`), `${file}: article publication time`);
+    assert(html.includes(`property="article:modified_time" content="${article.dateModified}"`), `${file}: article modification time`);
+  }
   const breadcrumbs = graph.find(g => g['@type'] === 'BreadcrumbList');
   if (file !== 'index.html') {
     assert(breadcrumbs, `${file}: breadcrumbs`);

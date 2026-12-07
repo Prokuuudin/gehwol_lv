@@ -1,42 +1,13 @@
 html {
+	// Anchor navigation happens after the fixed header switches to its compact
+	// scrolled state (60px, or 51px on small phones). Keep one small visual gap.
+	--anchor-offset: 72px;
 	scroll-behavior: smooth;
-	scroll-padding-top: 96px;
+	scroll-padding-top: var(--anchor-offset);
 	background-color: #fff;
 
-	@include tablet {
-		scroll-padding-top: 88px;
-	}
-
-	@include mobile-large {
-		scroll-padding-top: 76px;
-	}
-
 	@include mobile {
-		scroll-padding-top: 68px;
-	}
-}
-
-:target {
-	scroll-margin-top: 20px;
-}
-
-#about,
-#news,
-#products,
-#video,
-#contacts {
-	scroll-margin-top: 96px;
-
-	@include tablet {
-		scroll-margin-top: 88px;
-	}
-
-	@include mobile-large {
-		scroll-margin-top: 76px;
-	}
-
-	@include mobile {
-		scroll-margin-top: 68px;
+		--anchor-offset: 63px;
 	}
 }
 

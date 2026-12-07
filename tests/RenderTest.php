@@ -169,6 +169,8 @@ final class RenderTest extends TestCase
         [, , $html] = site_response('/jaunums-2.html');
         $this->assertStringContainsString('<p class="content-detail__meta">01.05.2026</p>', $html);
         $this->assertStringContainsString('<meta property="og:type" content="article">', $html);
+        $this->assertStringContainsString('<meta name="description" content="Jauns jaunums — Teksts">', $html);
+        $this->assertStringContainsString('<meta name="twitter:description" content="Jauns jaunums — Teksts">', $html);
     }
 
     public function test_news_and_articles_have_article_structured_data(): void
@@ -179,6 +181,8 @@ final class RenderTest extends TestCase
         $this->assertSame('Jauns jaunums', $types['Article']['headline']);
         $this->assertSame('2026-05-01', $types['Article']['datePublished']);
         $this->assertSame('2026-05-01', $types['Article']['dateModified'], 'never before the publication date');
+        $this->assertStringContainsString('<meta property="article:published_time" content="2026-05-01">', $html);
+        $this->assertStringContainsString('<meta property="article:modified_time" content="2026-05-01">', $html);
 
         [, , $product] = site_response('/produkts-1.html');
         $this->assertStringNotContainsString('"Article"', $product);
