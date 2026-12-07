@@ -53,3 +53,51 @@ function migrate_article_products_v1(): bool
         fclose($migrationLock);
     }
 }
+
+/**
+ * One-time attachment of the repository image to the PHOENIX V-TECH news item that was
+ * created in the production admin before the image asset was deployed. Other news rows and
+ * an image already chosen by an editor are never changed.
+ */
+function migrate_phoenix_news_image_v1(): bool
+{
+    $dataDir = storage_dir();
+    $marker = $dataDir . '/.phoenix-news-image-v1.done';
+    if (is_file($marker)) {
+        return false;
+    }
+
+    $migrationLock = @fopen($dataDir . '/.phoenix-news-image-v1.lock', 'c');
+    if ($migrationLock === false || !flock($migrationLock, LOCK_EX)) {
+        throw new StorageException('Cannot lock Phoenix news image migration');
+    }
+    try {
+        if (is_file($marker)) {
+            return false;
+        }
+
+        $news = load_collection('news', $dataDir);
+        $changed = false;
+        foreach ($news as &$item) {
+            if (strcasecmp(trim((string)($item['title'] ?? '')), 'Phoenix V-TECH') !== 0
+                || !empty($item['image'])) {
+                continue;
+            }
+            $item['image'] = 'img/news-articles/PhoenixV-TECH.jpg';
+            $item['updated_at'] = date('Y-m-d H:i:s');
+            $changed = true;
+        }
+        unset($item);
+        if ($changed) {
+            save_collection('news', $news, $dataDir);
+        }
+
+        if (@file_put_contents($marker, gmdate(DATE_ATOM) . PHP_EOL, LOCK_EX) === false) {
+            throw new StorageException('Cannot write Phoenix news image migration marker');
+        }
+        return true;
+    } finally {
+        flock($migrationLock, LOCK_UN);
+        fclose($migrationLock);
+    }
+}

@@ -12,6 +12,7 @@ $path = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_P
 
 try {
     migrate_article_products_v1();
+    migrate_phoenix_news_image_v1();
 } catch (Throwable $e) {
     error_log(sprintf('[gehwol-migration] %s: %s', get_class($e), $e->getMessage()));
 }

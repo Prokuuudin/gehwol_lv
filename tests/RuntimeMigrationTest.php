@@ -48,6 +48,25 @@ final class RuntimeMigrationTest extends TestCase
         self::assertStringContainsString('category__grid', load_collection('articles', $this->dir)[0]['text']);
     }
 
+    public function test_phoenix_image_is_attached_to_existing_news_once(): void
+    {
+        save_collection('news', [
+            ['id' => 7, 'title' => 'Phoenix V-TECH', 'image' => null, 'updated_at' => '2026-12-01 10:00:00'],
+            ['id' => 8, 'title' => 'Cits jaunums', 'image' => null, 'updated_at' => '2026-12-01 10:00:00'],
+        ], $this->dir);
+
+        self::assertTrue(migrate_phoenix_news_image_v1());
+        [$phoenix, $other] = load_collection('news', $this->dir);
+        self::assertSame('img/news-articles/PhoenixV-TECH.jpg', $phoenix['image']);
+        self::assertNull($other['image']);
+
+        save_collection('news', [
+            ['id' => 7, 'title' => 'Phoenix V-TECH', 'image' => null, 'updated_at' => '2026-12-01 10:00:00'],
+        ], $this->dir);
+        self::assertFalse(migrate_phoenix_news_image_v1());
+        self::assertNull(load_collection('news', $this->dir)[0]['image']);
+    }
+
     private function removeTree(string $path): void
     {
         if (is_file($path) || is_link($path)) {
