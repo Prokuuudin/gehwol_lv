@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "id": 6,
+        "title": "Jaunums — GEHWOL TECH PHOENIX V-TECH",
+        "text": "<p>Jaunais <strong>GEHWOL TECH PHOENIX V-TECH</strong> pēdu kopšanas aparāts ir radīts vienkāršam, ērtam un uzticamam darbam ikdienā. Apgriezienu skaitu, nosūkšanas jaudu un griešanās virzienu var regulēt tieši 7 collu krāsu skārienekrānā, pieskaroties stikla virsmai vai pārvelkot tai ar pirkstu.</p><p>Ergonomiskais rokturis ar automātisku frēzes fiksāciju sver tikai 125 g, darbojas ar zemu vibrāciju un ir viegli izjaucams tīrīšanai. Elastīgā nosūkšanas caurule nodrošina plašu darba rādiusu, savukārt aparāta trokšņa līmenis ir tikai 43–58 dB(A).</p><p>PHOENIX V-TECH nodrošina apgriezienu diapazonu no 2 000 līdz 40 000 apgr./min. un putekļu nosūkšanas jaudu līdz 240 l/min. Putekļu maisiņa tilpums ir 330 ml, bet filtra efektivitāte — 99,95%. Ekrāna bloķēšanas funkcija pasargā iestatījumus no nejaušām izmaiņām darba un tīrīšanas laikā.</p><p>Aparāta izmēri ir 37,5 × 14,5 × 16 cm, kopējais svars kopā ar rokturi — 2,8 kg. PHOENIX V-TECH ir piemērots gan darbam kabinetā, gan mobilai pēdu aprūpei.</p>",
+        "image": "img/news-articles/PhoenixV-TECH.jpg",
+        "date": "2026-12-07",
+        "sort_order": 0,
+        "published": true,
+        "created_at": "2026-12-07 17:17:00",
+        "updated_at": "2026-12-07 17:17:00",
+        "seo_description": "Jaunais GEHWOL TECH PHOENIX V-TECH pēdu kopšanas aparāts ar intuitīvu skārienvadību, klusu darbību un jaudīgu putekļu nosūkšanu."
+    }
+]
