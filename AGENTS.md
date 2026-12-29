@@ -18,7 +18,7 @@
 - Меняйте `src/` и `php/`, но не `docs/` и `php/templates/`: это результат сборки. После правок в `src/` выполните сборку и закоммитьте её результат вместе с исходниками — CI сверяет их.
 - Стили — SCSS по БЭМ: один блок — один файл в `src/scss/blocks/`; цвета, шрифты, отступы и движение — из `base/_vars.scss`, брейкпоинты — из `base/_mixins.scss`, скрытый текст — `.visually-hidden`, фокус и `prefers-reduced-motion` — `base/_a11y.scss`.
 - Скрипты — модули в `src/js/modules/`, `src/js/index.js` только подключает их.
-- PHP — функции из `php/includes/`, без новых слоёв. Текст и атрибуты в двойных кавычках — через `e()`, JSON-LD — через `json_encode` с флагами, как в `render.php`, HTML из админки — через `sanitize_html()`, запись данных — `update_collection()` (блокировка и резервная копия), поля форм — `post_string()`, загрузки — `upload.php`. Страницы админки начинаются с `require_login()`, каждое изменение — POST с `require_csrf()`.
+- PHP — функции из `php/includes/`, без новых слоёв. Текст и атрибуты в двойных кавычках — через `e()`, JSON-LD — через `json_encode` с флагами, как в `render.php`, HTML из админки — через `sanitize_html()`, запись данных — `update_collection()` (блокировка и резервная копия), поля форм — `post_string()`, загрузки — `upload.php`. Защищённые страницы админки начинаются с `require_login()` (исключения — `login.php` и `health.php` до создания первого администратора), каждое изменение — POST с `require_csrf()`.
 - Страницы товаров, новостей и категорий строит PHP. Изменения разметки и SEO проверяйте и в `src/html/`, и в `php/includes/render.php`.
 
 ## Проверка
